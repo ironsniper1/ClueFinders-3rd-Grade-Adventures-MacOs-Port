@@ -20,3 +20,6 @@ decompile/output/
 _extracted/
 _images/
 _tools/
+
+# macOS Finder
+.DS_Store

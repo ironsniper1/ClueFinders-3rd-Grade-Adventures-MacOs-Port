@@ -30,6 +30,16 @@ static int has_assets(const char *root) {
     return find_file_ci(a, "Assets", p, sizeof p);
 }
 
+/* the folder with Fonts\ and 3rdadv32.exe, which depends on the pressing of the disc: 95instal, or Install\3rdadv
+ * (the July 1998 one). An installed copy has them next to Assets. */
+static int find_install(const char *root, char *out, size_t outsz) {
+    char p[1200], q[1300];
+    if (find_file_ci(root, "95instal", out, outsz) && find_file_ci(out, "Fonts", q, sizeof q)) return 1;
+    if (find_file_ci(root, "Install", p, sizeof p) && find_file_ci(p, "3rdadv", out, outsz) && find_file_ci(out, "Fonts", q, sizeof q)) return 1;
+    if (find_file_ci(root, "Fonts", q, sizeof q)) { snprintf(out, outsz, "%s", root); return 1; }
+    return find_file_ci(root, "95instal", out, outsz);
+}
+
 /* --mpstest: load every script in the index; each must parse to its exact end */
 static int mps_test(void) {
     static char names[256][64];
@@ -150,34 +160,35 @@ static int view(int argc, char **argv, const char *grpname, int aseq_id, int seq
 
 int main(int argc, char **argv) {
     const char *data = NULL, *grpname = "Signin.grp", *first = "WS401.mps";
-    int aseq_id = 700, seq = 0, do_view = 0;
+    int aseq_id = 700, seq = 0, do_view = 0, have_save = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--view")) do_view = 1;
         else if (i + 1 >= argc) continue;
         else if (!strcmp(argv[i], "--data")) data = argv[++i];
-        else if (!strcmp(argv[i], "--save")) snprintf(g_save_dir, sizeof g_save_dir, "%s", argv[++i]);
+        else if (!strcmp(argv[i], "--save")) { snprintf(g_save_dir, sizeof g_save_dir, "%s", argv[++i]); have_save = 1; }
         else if (!strcmp(argv[i], "--script")) first = argv[++i];
         else if (!strcmp(argv[i], "--grp")) grpname = argv[++i];
         else if (!strcmp(argv[i], "--aseq")) aseq_id = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--seq")) seq = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--prefer")) grp_prefer((uint32_t)atoi(argv[++i]), 1);   /* debugging: a nested group to prefer */
     }
+    if (!have_save) plat_default_save(g_save_dir, sizeof g_save_dir);
     static char root[1024];
     if (data) snprintf(root, sizeof root, "%s", data);
     else {
         const char *cands[] = { ".", "..", "../..", "../../..", "../../../.." };
         for (size_t i = 0; i < sizeof cands / sizeof *cands; i++) if (has_assets(cands[i])) { snprintf(root, sizeof root, "%s", cands[i]); break; }
-        if (!root[0]) die("can't find the game data (a folder with Assets\\); pass --data <folder>");
+        if (!root[0] && !plat_find_data(has_assets, root, sizeof root)) die("can't find the game data (a folder with Assets\\); pass --data <folder>");
     }
     char assets[1200], inst[1200], fonts[1300];
     if (!find_file_ci(root, "Assets", assets, sizeof assets)) die("no Assets folder in %s", root);
     grp_set_dir(assets);
-    int have_inst = find_file_ci(root, "95instal", inst, sizeof inst);
+    int have_inst = find_install(root, inst, sizeof inst);
     if (have_inst && find_file_ci(inst, "Fonts", fonts, sizeof fonts)) ttf_set_dir(fonts);
-    else log_msg("no 95instal\\Fonts folder in %s: text won't be drawn", root);
+    else log_msg("no Fonts folder (95instal\\Fonts or Install\\3rdadv\\Fonts) in %s: text won't be drawn", root);
     char exe[1400];                                     /* the dialogs' templates and pictures */
     if (have_inst && find_file_ci(inst, "3rdadv32.exe", exe, sizeof exe)) dlg_set_exe(exe);
-    else log_msg("no 95instal\\3rdadv32.exe in %s: dialogs won't be shown", root);
+    else log_msg("no 3rdadv32.exe (in 95instal or Install\\3rdadv) in %s: dialogs won't be shown", root);
     if (!find_file_ci(root, "Movies", g_movie_dir, sizeof g_movie_dir)) log_msg("no Movies folder in %s: movies won't play", root);
     world_set_dir(g_save_dir);
     for (int i = 1; i < argc; i++) {

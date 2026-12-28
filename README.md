@@ -2,7 +2,7 @@
 
 ![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
-A from-scratch C11 rebuild of the engine behind **The ClueFinders 3rd Grade Adventures: Mystery of Mathra** (The Learning Company, 1997), so the original game runs on modern 64-bit Windows, with no compatibility mode, no 16-bit installer and no 8-bit display mode.
+A from-scratch C11 rebuild of the engine behind **The ClueFinders 3rd Grade Adventures: Mystery of Mathra** (The Learning Company, 1997), so the original game runs on modern 64-bit Windows and on macOS, with no compatibility mode, no 16-bit installer and no 8-bit display mode.
 
 The engine is written fresh from a full Ghidra decompilation of the original `3rdadv32.exe`. It loads the game's own data files unchanged: resource archives, compiled scripts, animations, sounds, Smacker movies, fonts and the save file.
 
@@ -48,13 +48,15 @@ Copy the game's CD-ROM to a folder. The engine needs these subfolders, matched c
 | `95instal\Fonts\` | the TrueType fonts, and `Font.dll` (the bitmap fonts) |
 | `95instal\3rdadv32.exe` | optional: the in-game dialogs are built from its own dialog resources |
 
+Some pressings (such as the July 1998 one) have `Install\3rdadv\` in place of `95instal\`; that works too.
+
 Players are saved in `3rdadv.dat`, in the original's format, in the `--save` folder (default: the current folder).
 
 ---
 
 ## Building
 
-The engine is plain C11 with no third-party libraries. The Windows build needs only system DLLs (gdi32, user32, winmm).
+The engine is plain C11 with no third-party libraries. The Windows build needs only system DLLs (gdi32, user32, winmm), and the macOS build only system frameworks (Cocoa, QuartzCore, AudioToolbox).
 
 On Linux or WSL (Ubuntu):
 
@@ -69,12 +71,36 @@ make all        # build/cf3-headless (test build) and build/cf3.exe (Windows)
 | `make windows` | `build/cf3.exe` | a static 64-bit Windows program (Windows 7 to 11), in a resizable window with mouse, keyboard and sound |
 | `make headless` | `build/cf3-headless` | a test build: virtual clock, scripted mouse input, frames written as PNG |
 
+On macOS (10.13 or later):
+
+```sh
+xcode-select --install      # once, for clang and make
+cd engine
+make all                    # build/cf3-headless and build/ClueFinders3.app
+```
+
+| Target | Output | What it is |
+|---|---|---|
+| `make app` | `build/ClueFinders3.app` | the game as an app to start from the Finder |
+| `make macos` | `build/cf3` | the same program for the command line |
+| `make test-macos` | | checks the window, input and sound code (no game files needed) |
+
+`make app GAME=/path/to/ClueFinders3` gives the app the original game's icon, taken from your own disc (`WEBLINK.ICO`). Otherwise it gets the one drawn for this project.
+
+Both are universal (Apple silicon and Intel). The app is signed ad hoc, not notarized: on another Mac, right-click it and choose Open (or allow it under System Settings > Privacy & Security).
+
 ---
 
 ## Running
 
 ```powershell
 engine\build\cf3.exe --data C:\Games\ClueFinders3 --save C:\Games\ClueFinders3\saves
+```
+
+On macOS, open `ClueFinders3.app`. The first time, it asks for the game folder and remembers it; players are saved in `~/Library/Application Support/ClueFinders3`. (`defaults delete io.github.ironsniper1.cf3engine DataFolder` makes it ask again. The messages of the last run are in `~/Library/Logs/ClueFinders3.log`.) Or from a terminal, with the same options as on Windows:
+
+```sh
+engine/build/cf3 --data ~/Games/ClueFinders3 --save ~/Games/ClueFinders3/saves
 ```
 
 Like the original, it starts with the opening movies and then the sign-in screen.
@@ -89,7 +115,7 @@ Like the original, it starts with the opening movies and then the sign-in screen
 
 **In-game keys:**
 - **Esc** interrupts the current animation queue.
-- **Ctrl-Q** asks to quit.
+- **Ctrl-Q** asks to quit (on macOS too; Cmd-Q quits at once, and Ctrl-Cmd-F is full screen).
 - **Ctrl-R** on the sign-in list deletes a player (after asking).
 - A click skips a movie.
 
@@ -153,6 +179,7 @@ engine/src/
 ├── main.c             entry point, command line, main loop
 ├── platform.h         the only system interface
 │   ├── plat_win32.c       Windows: window, GDI blit, mouse/keys, waveOut audio
+│   ├── plat_macos.m       macOS: Cocoa window, mouse/keys, AudioQueue audio, folder picker
 │   └── plat_headless.c    tests: virtual clock, scripted input, PNG frames
 ├── grp.c / aseq.c     RGrp archives; ASEQ animations and RRGB palettes
 ├── smk.c              Smacker video and audio decoder

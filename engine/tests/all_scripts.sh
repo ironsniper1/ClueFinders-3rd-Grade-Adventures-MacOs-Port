@@ -6,6 +6,8 @@ DATA=${1:-${CF3_DATA:?pass the game folder (the one with Assets/) or set CF3_DAT
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p out
 BIN=./build/cf3-headless
+# macOS has no timeout command
+command -v timeout > /dev/null || timeout() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 names=$($BIN --data "$DATA" --mpstest 2>&1 | sed -n 's/^mps: loaded \([^ ]*\) .*/\1/p')
 : > out/all_usage_raw.txt
 : > out/all_issues.txt

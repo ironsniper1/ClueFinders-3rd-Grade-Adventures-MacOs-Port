@@ -95,3 +95,8 @@ void plat_present(const uint8_t *fb, const uint8_t pal[768]) {
 
 int plat_audio_start(int rate, AudioCallback cb, void *user) { (void)rate; (void)cb; (void)user; return 0; }
 void plat_audio_lock(int lock) { (void)lock; }
+
+/* started from a command line or shortcut with --data / --save: nothing to add */
+int plat_find_data(int (*valid)(const char *root), char *out, size_t outsz) { (void)valid; (void)out; (void)outsz; return 0; }
+void plat_default_save(char *out, size_t outsz) { (void)out; (void)outsz; }
+void plat_error(const char *msg) { (void)msg; }

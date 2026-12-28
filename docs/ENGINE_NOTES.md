@@ -199,3 +199,10 @@ build/cf3-headless --data /path/to/ClueFinders3 --save out/save --out out --inpu
 9. ~~The LapTrap's other pages.~~ Done (milestone 10).
 10. **Done:** the mini-games (MMA1, MMA2, MMA3, KY1..3), the practice map's level menus and the ending. Every class the 82 scripts create is now written.
 11. **Done:** the fidelity pass (milestone 12). What is left is a play-through by a person on Windows, with sound, and the small differences listed in milestone 12.
+
+**macOS port (2026-12-28):** `src/plat_macos.m` is a third platform backend, on Cocoa and AudioQueue with no third-party libraries; the game code is shared unchanged.
+- `platform.h` gained three calls for a program started by double-click: `plat_find_data` (the remembered or picked game folder), `plat_default_save` and `plat_error`. They do nothing on Windows and in the headless build.
+- The dialogs' Arial is also looked for in macOS's font folders.
+- Key codes are translated to Windows virtual-key numbers and characters to Windows-1252. Punctuation sends no EV_KEY_DOWN.
+- **Disc layout:** the July 1998 pressing keeps the fonts and `3rdadv32.exe` in `Install\3rdadv`, not `95instal`. Without them all text (the typed player name too) was missing and movies were skipped without asking; `find_install` in main.c now looks in both.
+- Checked: `make test-macos` (picture, mouse scaling, keys, quitting, sound), and start-up and `--view` with a small made-up data folder, also under AddressSanitizer / UBSan. Then with the real game files: `tests/all_scripts.sh` 82 of 82 clean, typing a name, and skipping the opening movies and a later one (through its dialog). Not yet checked on Apple silicon hardware, or against a Windows rebuild (only the three empty functions and the fatal-error text path were touched there).

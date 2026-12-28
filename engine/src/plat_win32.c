@@ -173,3 +173,8 @@ int plat_audio_start(int rate, AudioCallback cb, void *user) {
 }
 
 void plat_audio_lock(int lock) { if (!acb) return; if (lock) EnterCriticalSection(&alock); else LeaveCriticalSection(&alock); }
+
+/* started from a command line or shortcut with --data / --save: nothing to add */
+int plat_find_data(int (*valid)(const char *root), char *out, size_t outsz) { (void)valid; (void)out; (void)outsz; return 0; }
+void plat_default_save(char *out, size_t outsz) { (void)out; (void)outsz; }
+void plat_error(const char *msg) { (void)msg; }

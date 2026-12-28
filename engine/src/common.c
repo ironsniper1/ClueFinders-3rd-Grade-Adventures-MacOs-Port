@@ -1,4 +1,5 @@
 #include "common.h"
+#include "platform.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,9 +14,12 @@ void log_msg(const char *fmt, ...) {
 }
 
 void die(const char *fmt, ...) {
+    char msg[2048];
     va_list ap; va_start(ap, fmt);
-    fputs("fatal: ", stderr); vfprintf(stderr, fmt, ap); fputc('\n', stderr);
+    vsnprintf(msg, sizeof msg, fmt, ap);
     va_end(ap);
+    fprintf(stderr, "fatal: %s\n", msg);
+    plat_error(msg);
     exit(1);
 }
 

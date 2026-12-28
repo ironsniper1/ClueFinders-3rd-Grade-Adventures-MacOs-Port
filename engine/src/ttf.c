@@ -74,7 +74,8 @@ Font *ttf_get_system(const char *stem) {
     char name[96], path[1200], dir[1024];
     snprintf(name, sizeof name, "%s.ttf", stem);
     const char *win = getenv("WINDIR");
-    const char *dirs[] = { win ? win : "", "C:\\Windows", "/mnt/c/Windows", "/usr/share/fonts/truetype/msttcorefonts" };
+    const char *dirs[] = { win ? win : "", "C:\\Windows", "/mnt/c/Windows", "/usr/share/fonts/truetype/msttcorefonts",
+                           "/System/Library/Fonts/Supplemental", "/Library/Fonts" };   /* the last two: macOS */
     for (size_t k = 0; k < sizeof dirs / sizeof *dirs; k++) {
         if (!dirs[k][0]) continue;
         snprintf(dir, sizeof dir, k < 3 ? "%s/Fonts" : "%s", dirs[k]);

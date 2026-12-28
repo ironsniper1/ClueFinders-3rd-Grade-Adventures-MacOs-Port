@@ -1,7 +1,8 @@
-/* The engine's only interface to the system. Backends: plat_headless.c (tests), plat_win32.c (Windows). */
+/* The engine's only interface to the system. Backends: plat_headless.c (tests), plat_win32.c (Windows), plat_macos.m (macOS). */
 #ifndef CF3_PLATFORM_H
 #define CF3_PLATFORM_H
 #include <stdint.h>
+#include <stddef.h>
 
 enum { EV_NONE, EV_QUIT, EV_MOUSE_MOVE, EV_MOUSE_DOWN, EV_MOUSE_UP, EV_KEY_DOWN, EV_KEY_UP, EV_CHAR };
 typedef struct { int type, x, y, button, key; } PlatEvent;
@@ -24,5 +25,13 @@ void plat_set_cursor_visible(int visible);
 int plat_audio_start(int rate, AudioCallback cb, void *user);
 void plat_audio_lock(int lock);
 int plat_running_headless(void);
+
+/* For a program started by double-click, with no command line. Each may do nothing. */
+/* Called when the game folder wasn't given or found: recalls it or asks the player. 1 if out holds a valid folder. */
+int plat_find_data(int (*valid)(const char *root), char *out, size_t outsz);
+/* Replaces the default save folder in out, if the platform has a better one than the current folder. */
+void plat_default_save(char *out, size_t outsz);
+/* Shows a fatal error to the player (it has already gone to stderr). */
+void plat_error(const char *msg);
 
 #endif
