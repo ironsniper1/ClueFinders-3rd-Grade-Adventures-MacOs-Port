@@ -4,6 +4,8 @@
 # On macOS (Xcode command line tools):
 #   make macos      - build/cf3, a native universal program (Apple silicon and Intel)
 #   make app        - build/ClueFinders3.app, the same program to start from the Finder
+#   make package GAME=<game folder> - build/package/ClueFinders3.app with the game files inside (for your own use:
+#                     it contains the original game, so it must not be published)
 #   make test-macos - checks the macOS window, input and sound code
 #   make clean
 CC ?= gcc
@@ -51,6 +53,10 @@ $(APP)/Contents/MacOS/cf3: build/cf3 macos/Info.plist $(ICON)
 	cp build/cf3 $@
 	codesign --force --sign - $(APP)
 
+PKG = build/package/ClueFinders3.app
+package: $(APP)/Contents/MacOS/cf3
+	sh macos/package.sh "$(GAME)" $(APP) $(PKG)
+
 build/DiscIcon.icns:
 	@mkdir -p build
 	swift macos/disc_icon.swift "$(GAME)" build/DiscIcon.iconset
@@ -63,7 +69,7 @@ build/plat-test: tests/plat_macos_test.m src/plat_macos.m src/common.c $(HDRS)
 test-macos: build/plat-test
 	./build/plat-test
 
-.PHONY: all headless windows macos app test-macos clean
+.PHONY: all headless windows macos app package test-macos clean
 
 clean:
 	rm -rf build

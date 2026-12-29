@@ -148,6 +148,8 @@ static int in_bundle(void) { return NSBundle.mainBundle.bundleIdentifier != nil;
 int plat_find_data(int (*valid)(const char *root), char *out, size_t outsz) {
     if (!in_bundle()) return 0;
     @autoreleasepool {
+        NSString *own = [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"Game"];     /* make package */
+        if (valid(own.fileSystemRepresentation)) { snprintf(out, outsz, "%s", own.fileSystemRepresentation); return 1; }
         NSString *const pref = @"DataFolder";
         NSUserDefaults *defs = NSUserDefaults.standardUserDefaults;
         NSString *saved = [defs stringForKey:pref];

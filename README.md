@@ -83,6 +83,7 @@ make all                    # build/cf3-headless and build/ClueFinders3.app
 |---|---|---|
 | `make app` | `build/ClueFinders3.app` | the game as an app to start from the Finder |
 | `make macos` | `build/cf3` | the same program for the command line |
+| `make package GAME=<game folder>` | `build/package/ClueFinders3.app` | the app with your game files inside, to play on your own Macs without the disc. It contains the original game: don't publish it |
 | `make test-macos` | | checks the window, input and sound code (no game files needed) |
 
 `make app GAME=/path/to/ClueFinders3` gives the app the original game's icon, taken from your own disc (`WEBLINK.ICO`). Otherwise it gets the one drawn for this project.
